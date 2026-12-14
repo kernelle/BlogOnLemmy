@@ -888,7 +888,10 @@ class PostBuilder {
 			
 			// Lemmyverse allows other Lemmy users to set their preferred instance
 			//	- remove https before instance
-			let verseReference = "https://lemmyverse.link/" + Settings.lemmy_instance + "/post/"+  post.id;
+
+			//lemmyverse is acting up...
+			//let verseReference = "https://lemmyverse.link/" + Settings.mirror[Settings.mSelect] + "/post/"+  post.id;
+			let verseReference = "https://" + Settings.mirror[Settings.mSelect] + "/post/"+  post.id;
 			let articleTemplate = `<article>
 				<div>
 					<header>
