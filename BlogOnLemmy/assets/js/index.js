@@ -7,7 +7,7 @@ let Settings = {
 	lemmy_instance: "0d.gs",
 	// I use a CDN for the actual API requests
 	//    if you don't use this then make it the same as lemmy_instance
-	mirror: [ "test.0d.gs" , "lemmy.ml"],
+	mirror: [ "0d.gs" , "lemmy.ml"],
 	mSelect: 0
 }
 
@@ -57,6 +57,21 @@ const About_me = [
 	"DIY",
 	"Longboarder"
 ];
+
+const Deadlinks = {
+	"https://files.catbox.moe/k88hk5.mp4": "https://i.imgur.com/BnGJDy7.mp4",
+	"https://0d.gs/pictrs/image/55c2be19-f41e-443d-9cc0-0c0b2f6018c9.png": "https://i.imgur.com/Wv0jraJ.png",
+	"https://0d.gs/pictrs/image/f8b484f7-1985-4039-a740-01d2fa9eff94.png": "https://i.imgur.com/pgNPPB2.png",
+	"https://0d.gs/pictrs/image/51633fb2-68fa-41b9-9c06-cab6bce4aa43.png": "https://i.imgur.com/UhEWPuR.png",
+	"https://0d.gs/pictrs/image/7ca5ade4-1091-4b3b-b63a-71b589f2a4d1.png": "https://i.imgur.com/nQXfSb3.png",
+	"https://0d.gs/pictrs/image/78c9e2ac-3c41-470e-9825-2bacf2c0d2db.png": "https://i.imgur.com/W6gKBDM.png",
+	"https://0d.gs/pictrs/image/f529c252-c20f-4c6b-8b74-f06cabb392a3.png": "https://i.imgur.com/u5zkXtd.png",
+	"https://0d.gs/pictrs/image/bfdf058a-0686-4faf-9718-573b6b449e6b.png": "https://i.imgur.com/gvJy8NF.png",
+	"https://0d.gs/pictrs/image/e15704a9-72e2-433e-96de-728ce351c328.png": "https://i.imgur.com/lBsAJDo.png",
+	"https://0d.gs/pictrs/image/0afcea2c-8acd-4bc4-a5c1-674cfd348c48.png": "https://i.imgur.com/73Zh2rM.png",
+	"https://0d.gs/pictrs/image/b0ae72dc-ac67-468c-8398-a874556b5a76.png": "https://i.imgur.com/FHnrAXB.png",
+	"https://0d.gs/pictrs/image/1dfc1e42-f8ad-4593-bc0f-89aae603fbf7.png": "https://i.imgur.com/c0pannM.png"
+};
 
 // Hide these post only once when the main page loads
 //	- Currate main page
@@ -590,8 +605,27 @@ class PostBuilder {
 		})
 		
 		p = snarkdown( p );
+
+		p = this.findAndReplaceDeadlinks( p );
 		
 		return p;
+	}
+
+	static findAndReplaceDeadlinks( text ){
+		for (const [key, value] of Object.entries( Deadlinks )) {
+			let i = text.indexOf(key);
+			//Encoded for pctrs cache rewrites
+			let enc = "https://"+Settings.mirror[Settings.mSelect]+"/api/v3/image_proxy?url="+encodeURIComponent(key);
+			let iEnc = text.indexOf(enc);
+
+			if( i!== -1 ){
+				text = text.replace(key, value);
+			}
+			if( iEnc!== -1 ){
+				text = text.replace(enc, value);
+			}
+		}
+		return text;
 	}
 	
 	// API adaptor for post object
