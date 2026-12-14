@@ -70,7 +70,12 @@ const Deadlinks = {
 	"https://0d.gs/pictrs/image/e15704a9-72e2-433e-96de-728ce351c328.png": "https://i.imgur.com/lBsAJDo.png",
 	"https://0d.gs/pictrs/image/0afcea2c-8acd-4bc4-a5c1-674cfd348c48.png": "https://i.imgur.com/73Zh2rM.png",
 	"https://0d.gs/pictrs/image/b0ae72dc-ac67-468c-8398-a874556b5a76.png": "https://i.imgur.com/FHnrAXB.png",
-	"https://0d.gs/pictrs/image/1dfc1e42-f8ad-4593-bc0f-89aae603fbf7.png": "https://i.imgur.com/c0pannM.png"
+	"https://0d.gs/pictrs/image/1dfc1e42-f8ad-4593-bc0f-89aae603fbf7.png": "https://i.imgur.com/c0pannM.png",
+	"https://martijn.sh/?post=7264058": "https://martijn.sh/?post=32340296",
+	"https://martijn.sh/?post=3685758": "https://martijn.sh/?post=30343141",
+	"https://martijn.sh/?post=5750794": "https://martijn.sh/?post=30941389",
+	"https://martijn.sh/?post=3685758": "https://martijn.sh/?post=29283856",
+	"https://martijn.sh/?post=3139396": "https://martijn.sh/?post=28466770"
 };
 
 // Hide these post only once when the main page loads
