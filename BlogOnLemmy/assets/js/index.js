@@ -94,6 +94,13 @@ class Global {
 		this.postNumber = -1;
 		// Check GET parameters
 		this.cPar();
+
+		let url = window.location.href;
+		let urlNew = PostBuilder.findAndReplaceDeadlinks( url );
+		if(url !== urlNew){
+			// Redirect when hitting a deadlink
+			window.location.href = urlNew;
+		}
 		
 		// make pagetype related to the setting of a post number
 		this.pageType = this.postNumber === -1 ? "filters" : "post";
