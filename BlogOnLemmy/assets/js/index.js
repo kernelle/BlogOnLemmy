@@ -316,6 +316,16 @@ class PageBuilder {
 			cEl.style.width = (cEl.innerText.length-3) + 'em';
 			cEl.style.display = 'block';
 			cEl.style.opacity = 1;
+			cEl.style.position = "fixed";
+			cEl.style.margin = "0.5em"
+			let leftPos = (e.clientX - cEl.offsetWidth/2);
+			if(e.clientX + cEl.offsetWidth/2 >= window.innerWidth){
+				leftPos = window.innerWidth - (cEl.offsetWidth * 1.1);
+			}
+			leftPos = leftPos <= 0 ? 5 : leftPos;
+
+			cEl.style.left = leftPos+"px";
+			cEl.style.top = (e.clientY - ( cEl.offsetHeight * 1.6) )+"px";
 
 			main.pBuild.lastCopied = new Date() /1000;
 			setTimeout(main.showCopyMsg, 2000);
