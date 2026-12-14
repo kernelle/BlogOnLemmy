@@ -1005,6 +1005,7 @@ class PostBuilder {
 				video.src = link;
 				video.autoplay = true;
 				video.loop = true;
+				video.setAttribute('playsinline', '')
 
 				container.appendChild( loadtext );
 				container.appendChild( video );
