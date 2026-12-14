@@ -826,7 +826,7 @@ class PostBuilder {
 		fetch("https://" + Settings.mirror[Settings.mSelect] + "/api/v3/post?id=" + postNr)
 		.then((response) => response.json())
 		.then((json) => this.processPost( json, onlyPost ))
-		.catch((error) => this.handleErrorCommunity( mselect ));
+		.catch((error) => this.handleErrorCommunity( mselect, error ));
 	}
 
 	fetchCommunity( pageNumber, c_id ){
@@ -841,19 +841,20 @@ class PostBuilder {
 		fetch( postListAPI, { cache:"force-cache"})
 		.then((response) => response.json())
 		.then((json) => this.processCommunity( json ))
-		.catch((error) => this.handleErrorCommunity( mselect ));
+		.catch((error) => this.handleErrorCommunity( mselect, error ));
 	}
 
 	//mSel keeps track of the selected mirror between requests
-	handleErrorCommunity( mSel ){
+	handleErrorCommunity( mSel, error ){
 		//ignore error if mSelect has been changed between Mirrors
-		if(mSel == Settings.mSelect){
+		console.log(error)
+		if(mSel >= Settings.mSelect){
 			if(Settings.mSelect < Settings.mirror.length-1){
 				Settings.mSelect++;
 				//this.resetFilters();
 				this.refresh();
 			}else{
-				PostBuilder.displayError()
+				//PostBuilder.displayError()
 			}
 		}
 	}
@@ -937,7 +938,10 @@ class PostBuilder {
 		});
 
 		//TEMP
-		document.getElementsByClassName("videoExpand")[0].dispatchEvent(new Event(c))
+		let videoEl = document.getElementsByClassName("videoExpand");
+		if(typeof(videoEl[0]) !== "undefined"){
+			videoEl[0].dispatchEvent(new Event(c))
+		}
 		
 		this.removeOverrideEvents();
 		this.addOverrideEvents();
