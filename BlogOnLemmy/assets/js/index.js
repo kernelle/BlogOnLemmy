@@ -634,6 +634,10 @@ class PostBuilder {
 		
 		if(post.creator.actor_id === fullactorID && post.counts.score >= -3 ){
 			const dateParsed = new Date( Date.parse( post.counts.published ) );
+
+			if( typeof(post.post.url) !== "undefined" ){
+				post.post.url = PostBuilder.findAndReplaceDeadlinks( post.post.url );
+			}
 			
 			// Parsed post content
 			let p = {
