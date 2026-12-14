@@ -677,11 +677,11 @@ class PostBuilder {
 			document.getElementById('intro').style.display = "none";
 
 			//Open video when loading only the post
-			let expandOption = document.getElementsByClassName("videoExpand")
+			/*let expandOption = document.getElementsByClassName("videoExpand")
 			if( expandOption.length > 0 ){
 				const cE = new Event(c);
 				expandOption[0].dispatchEvent(cE);
-			}
+			}*/
 		}
 
 		if(!this.singletonLoadmore){
@@ -931,6 +931,8 @@ class PostBuilder {
 			vE.addEventListener( c, this.expandOption );
 		});
 
+		//TEMP
+		document.getElementsByClassName("videoExpand")[0].dispatchEvent(new Event(c))
 		
 		this.removeOverrideEvents();
 		this.addOverrideEvents();
