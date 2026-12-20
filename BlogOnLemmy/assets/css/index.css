@@ -421,7 +421,7 @@ video{
 	padding-bottom:.5em;
 }
 
-#ttText {
+#ttText{
 	background-color: #041B78;
 	color: #fff;
 	display: none;
@@ -441,4 +441,23 @@ video{
 
 code{
 	text-wrap: wrap;
+}
+
+.darkmode .readmoreFade{
+	background-color: #181818;
+}
+
+.readmoreFade{
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000);
+	mask-image: linear-gradient(to bottom, transparent, #000);
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+	-webkit-mask-position: top;
+	mask-position: top;
+	height: 8em;
+	background-color: #F5F5F5;
+	position: static;
+	margin-top: -9.2em;
+	margin-bottom: 0.3em;
+	pointer-events: none;
 }

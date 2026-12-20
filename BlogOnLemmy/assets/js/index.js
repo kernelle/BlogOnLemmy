@@ -968,6 +968,7 @@ class PostBuilder {
 	collapseReadmore(e){
 		e.target.parentElement.getElementsByClassName("collapse")[0].style.display = "block";
 		e.target.style.display = "none";
+		e.target.parentElement.getElementsByClassName("readmoreFade")[0].style.display = "none";
 	}
 	
 	overridePermalink(e){
@@ -1054,15 +1055,15 @@ class PostBuilder {
 		let newcontent = content;
 		
 		if(count > 2 && this.pagetype === 'filters'){
-			//Cut off after 3 paragraphs
-			for(let i = 0; i < 2; i++){
+			//Cut off after 4 paragraphs
+			for(let i = 0; i < 3; i++){
 				let index = temp.indexOf("<br /><br />") + 12;
 				countCutoffLength += index;
 				temp = temp.substring( index );
 			}
 			
 			newcontent = content.substring( 0, countCutoffLength )
-							+ '<p class="uncollapse" tabindex="0">Read more</p><div class="collapse">'
+							+ '<div class="readmoreFade"></div><p class="uncollapse" tabindex="0">Read more</p><div class="collapse">'
 							+ content.substring( countCutoffLength )
 							+ "</div>";
 		}
