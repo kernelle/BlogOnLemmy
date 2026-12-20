@@ -92,6 +92,7 @@ class Global {
 		this.darkmode = true;
 		this.savedDarkmode = false;
 		this.postNumber = -1;
+		this.copyTOTimer = false;
 		// Check GET parameters
 		this.cPar();
 
@@ -203,7 +204,7 @@ class Global {
 		if(main.pBuild.lastCopied+2 <= ( new Date()/1000 ) ){
 			let dEl = document.getElementById('ttText');
 			dEl.style.opacity = 0;
-			setTimeout(function(){
+			main.copyTOTimer = setTimeout(function(){
 				dEl.style.display = 'none'
 			}, 300);
 		}
@@ -328,7 +329,8 @@ class PageBuilder {
 			cEl.style.top = (e.clientY - ( cEl.offsetHeight * 1.6) )+"px";
 
 			main.pBuild.lastCopied = new Date() /1000;
-			setTimeout(main.showCopyMsg, 2000);
+			if( main.copyTOTimer !== false ) clearTimeout(main.copyTOTimer);
+			main.copyTOTimer = setTimeout(main.showCopyMsg, 2000);
 
 			PageBuilder.copyToClipboard(this.getAttribute("href"));
 		}
