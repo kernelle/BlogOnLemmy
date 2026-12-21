@@ -78,8 +78,8 @@ const Deadlinks = {
 	"https://martijn.sh/?post=3139396": "https://martijn.sh/?post=28466770"
 };
 
-// Hide these post only once when the main page loads
-//	- Currate main page
+// Hide these post only once when the Main page loads
+//	- Currate Main page
 let HidePostsOnce = [ 5750794 ]; //30941389
 
 /**********************************************************
@@ -88,6 +88,11 @@ let HidePostsOnce = [ 5750794 ]; //30941389
 // I was using private functions too but it's not backwards compatible
 class Global {
 	constructor(){
+		//Build page
+		this.buildPage();
+	}
+
+	buildPage(){
 		//Default values
 		this.darkmode = true;
 		this.savedDarkmode = false;
@@ -102,11 +107,10 @@ class Global {
 			// Redirect when hitting a deadlink
 			window.location.href = urlNew;
 		}
-		
+
 		// make pagetype related to the setting of a post number
 		this.pageType = this.postNumber === -1 ? "filters" : "post";
-		
-		//Build page
+
 		this.pBuild = new PageBuilder( this.pageType, this.postNumber, this.darkmode );
 	}
 	
@@ -201,10 +205,10 @@ class Global {
 	}
 
 	showCopyMsg( ){
-		if(main.pBuild.lastCopied+2 <= ( new Date()/1000 ) ){
+		if(Main.pBuild.lastCopied+2 <= ( new Date()/1000 ) ){
 			let dEl = document.getElementById('ttText');
 			dEl.style.opacity = 0;
-			main.copyTOTimer = setTimeout(function(){
+			Main.copyTOTimer = setTimeout(function(){
 				dEl.style.display = 'none'
 			}, 300);
 		}
@@ -280,7 +284,14 @@ class PageBuilder {
 	bindGlobalEvents() {
 		// Scroll event
 		window.onscroll = PageBuilder.showTopButton;
-		
+
+		window.addEventListener( "popstate", function ( e ) {
+			// Capture back button and refresh page (back btn doesnt always do that)
+			// lazy way btw
+			window.location.reload()
+		});
+
+
 		// Click events
 		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
 		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
@@ -306,7 +317,7 @@ class PageBuilder {
 				document.querySelector(this.getAttribute("href")).scrollIntoView({
 					behavior: "smooth"
 				});
-				window.history.replaceState('', '', '/' + e.target.hash);
+				history.pushState({}, "", "/"+e.target.hash);
 			}
 		}
 		if( this.classList.contains('cText') ){
@@ -328,9 +339,9 @@ class PageBuilder {
 			cEl.style.left = leftPos+"px";
 			cEl.style.top = (e.clientY - ( cEl.offsetHeight * 1.6) )+"px";
 
-			main.pBuild.lastCopied = new Date() /1000;
-			if( main.copyTOTimer !== false ) clearTimeout(main.copyTOTimer);
-			main.copyTOTimer = setTimeout(main.showCopyMsg, 2000);
+			Main.pBuild.lastCopied = new Date() /1000;
+			if( Main.copyTOTimer !== false ) clearTimeout(Main.copyTOTimer);
+			Main.copyTOTimer = setTimeout(Main.showCopyMsg, 2000);
 
 			PageBuilder.copyToClipboard(this.getAttribute("href"));
 		}
@@ -358,8 +369,8 @@ class PageBuilder {
 	pageload( e ){
 		const globalDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 		
-		if (!main.checkSavedDarkmode()) {
-			main.setDarkMode( globalDarkMode );
+		if (!Main.checkSavedDarkmode()) {
+			Main.setDarkMode( globalDarkMode );
 			this.darkmode = globalDarkMode;
 		}
 		
@@ -367,8 +378,8 @@ class PageBuilder {
 	}
 	
 	clickDarkmodetoggle( e ){
-		main.darkmode = !main.darkmode;
-		main.setDarkMode( main.darkmode );
+		Main.darkmode = !Main.darkmode;
+		Main.setDarkMode( Main.darkmode );
 	}
 		
 	// only for daredevils
@@ -377,12 +388,12 @@ class PageBuilder {
 		let checkId = id === 'sith';
 		
 		Global.setDMR( id );
-		main.setDarkMode( checkId );
+		Main.setDarkMode( checkId );
 		Global.showSavedDM( checkId );
 	}
 	
 	clickLoadmore( e ){
-		main.loadMore();
+		Main.loadMore();
 	}
 	
 	clickScrollToTop( e ){
@@ -415,11 +426,11 @@ class PageBuilder {
 		PageBuilder.showLoader( true );
 		let filter = e.srcElement.innerText.toLowerCase();
 		// Add anchor to url without reloading
-		window.history.replaceState('', '', '/#' + filter);
+		history.pushState({}, "", "/#"+filter);
 		
 		PageBuilder.htmlFilterClear();
 		e.srcElement.classList = [ s ];
-		main.setFilter( filter );	
+		Main.setFilter( filter );
 		PageBuilder.changeTitle( e.srcElement.innerText );
 
 		PageBuilder.scrollToTop( true );
@@ -764,7 +775,7 @@ class PostBuilder {
 		return this.allPosts;
 	}
 	
-	// Check if main list already contains post
+	// Check if Main list already contains post
 	checkPostExists( post ){
 		for(let i = 0;i<this.allPosts.length;i++){
 			if(this.allPosts[i].id === post.id){
@@ -835,7 +846,7 @@ class PostBuilder {
 
 		}else if(this.pagetype === "post"){
 			PageBuilder.htmlFilterClear();
-
+			PageBuilder.changeTitle("Post");
 			this.fetchPost( this.postNumber, true )
 		}
 	}
@@ -974,12 +985,14 @@ class PostBuilder {
 	overridePermalink(e){
 		e.preventDefault();
 		
-		window.history.replaceState('', '', e.target.href );
+		history.pushState({}, "", e.target.href);
+
 		let urlGet = new URL( e.target.href ).searchParams;
 		
 		if( urlGet.has( "post" ) ){
 			let postPar = urlGet.get( "post" );
 			if(!isNaN( postPar )){
+				PageBuilder.changeTitle("Post");
 				this.resetFilters();
 				this.postNumber = postPar;
 				this.pagetype = "post";
@@ -1055,8 +1068,8 @@ class PostBuilder {
 		let newcontent = content;
 		
 		if(count > 2 && this.pagetype === 'filters'){
-			//Cut off after 4 paragraphs
-			for(let i = 0; i < 3; i++){
+			//Cut off after 3 paragraphs
+			for(let i = 0; i < 2; i++){
 				let index = temp.indexOf("<br /><br />") + 12;
 				countCutoffLength += index;
 				temp = temp.substring( index );
@@ -1532,7 +1545,7 @@ class FireElementCanvas {
 /**********************************************************
 						MAIN START
 ***********************************************************/
-const main = new Global();
+const Main = new Global();
 /**********************************************************
 						MAIN END
 ***********************************************************/
