@@ -401,6 +401,7 @@ video{
 	aspect-ratio: 1 / 0.9;
 	max-height: 35em;
 	margin: auto;
+	margin-top: 1em;
 }
 
 .loadtext{
