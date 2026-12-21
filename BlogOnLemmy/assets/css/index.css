@@ -162,7 +162,7 @@ nav ul>li{
 #progress {
 	display: none;
 	position: fixed;
-	bottom: 2em;
+	bottom: 3.5dvh;
 	left: 0;
 	right: 0;
 }
@@ -344,7 +344,7 @@ footer>*{
 	background-color: #041B78;
 	border-radius: 50%;
 	position: fixed;
-	bottom: 2.5em;
+	bottom: 5dvh;
 	right: 2em;
 	display: none;
 	color: white;
