@@ -306,6 +306,7 @@ class PageBuilder {
 			filterBtn.addEventListener( c, PageBuilder.clickFilter );
 		});
 		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
+		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
 	}
 
 	static onScroll(e){
@@ -537,9 +538,18 @@ class PageBuilder {
 	static smoothScrollTo( toElement ){
 		const top = toElement.getBoundingClientRect();
 		//htmlPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		PageBuilder.smoothScrollToCoord( top );
+	}
+
+	static smoothScrollNextPercentage(){
+		let endOfPage = document.getElementById("loadmore").getBoundingClientRect().top + window.scrollY;
+		PageBuilder.smoothScrollToCoord( endOfPage / 10 + window.scrollY );
+	}
+
+	static smoothScrollToCoord( Y ){
 		window.scrollTo({
-		  top: window.scrollY + top,
-		  behavior: 'smooth',
+			top:  Y,
+			behavior: 'smooth',
 		});
 	}
 	
