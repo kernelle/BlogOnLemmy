@@ -186,6 +186,7 @@ nav ul>li{
 	bottom: 3.5dvh;
 	left: 0;
 	right: 0;
+	pointer-events: none;
 }
 
 #mainnav{
@@ -332,6 +333,11 @@ blockquote + br{
 
 .selected{
 	border: solid 0.2em #041B78 !important;
+	pointer-events: all;
+}
+
+.unselected{
+	pointer-events: all;
 }
 
 .disabled{
@@ -393,6 +399,7 @@ footer>*{
 }
 
 #floatnav{
+	pointer-events: none;
 	position: fixed;
 	min-width: 54%;
 	left: 0;
