@@ -283,7 +283,7 @@ class PageBuilder {
 		
 	bindGlobalEvents() {
 		// Scroll event
-		window.onscroll = PageBuilder.showTopButton;
+		window.onscroll = PageBuilder.onScroll;
 
 		window.addEventListener( "popstate", function ( e ) {
 			// Capture back button and refresh page (back btn doesnt always do that)
@@ -306,6 +306,24 @@ class PageBuilder {
 			filterBtn.addEventListener( c, PageBuilder.clickFilter );
 		});
 		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
+	}
+
+	static onScroll(e){
+		PageBuilder.showTopButton();
+		PageBuilder.calcPageProgess();
+	}
+
+	static calcPageProgess(){
+		let aboutmeArticle = document.body.getElementsByTagName("article");
+		let totalHeight = document.body.offsetHeight -  ( aboutmeArticle[aboutmeArticle.length-1].offsetHeight) ;
+		let loadmoreOffset = document.getElementById("loadmore").offsetHeight * 2.5;
+		let scrollPos = window.innerHeight + window.scrollY + loadmoreOffset;
+		let percentageProgress = scrollPos / totalHeight * 100;
+
+		document.getElementById("progress").style.display = percentageProgress < 101 ? "flex" : "none";
+
+		percentageProgress = percentageProgress > 100 ? 100 :  percentageProgress;
+		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress ) + "%";
 	}
 
 	static handleHrefClick( e ){
@@ -972,14 +990,19 @@ class PostBuilder {
 		if(typeof(videoEl[0]) !== "undefined"){
 			videoEl[0].dispatchEvent(new Event(c))
 		}
+
+		PageBuilder.calcPageProgess();
+
 		
 		this.removeOverrideEvents();
 		this.addOverrideEvents();
 	}
+
 	collapseReadmore(e){
 		e.target.parentElement.getElementsByClassName("collapse")[0].style.display = "block";
 		e.target.style.display = "none";
 		e.target.parentElement.getElementsByClassName("readmoreFade")[0].style.display = "none";
+		PageBuilder.calcPageProgess();
 	}
 	
 	overridePermalink(e){

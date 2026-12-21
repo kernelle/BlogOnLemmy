@@ -134,6 +134,7 @@ h3{
 
 #cookierebel,
 #loadmore ul,
+#progress ul,
 nav ul{
 	list-style-type: none;
 	display: flex;
@@ -145,6 +146,7 @@ nav ul{
 
 #cookierebel>li,
 #loadmore ul>li,
+#progress ul>li,
 nav ul>li{
 	/*width: 100%;*/
 	margin-right: 0.5em;
@@ -155,6 +157,14 @@ nav ul>li{
 
 .darkmode ul>li{
 	background-color: rgb(24, 24, 24, 0.7) !important;
+}
+
+#progress {
+	display: none;
+	position: fixed;
+	bottom: 2em;
+	left: 0;
+	right: 0;
 }
 
 #mainnav{
@@ -334,7 +344,7 @@ footer>*{
 	background-color: #041B78;
 	border-radius: 50%;
 	position: fixed;
-	bottom: 4em;
+	bottom: 2.5em;
 	right: 2em;
 	display: none;
 	color: white;
