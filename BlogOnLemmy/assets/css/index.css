@@ -304,6 +304,9 @@ blockquote + br{
 	min-width: 5em;
 	text-align: center;
 	overflow-wrap: break-word;
+	margin:0.25em;
+	margin-right:0.5em;
+	margin-left:0.5em;
 }
 
 #fadeLoad {
