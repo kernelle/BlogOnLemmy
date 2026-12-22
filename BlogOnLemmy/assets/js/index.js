@@ -1302,22 +1302,22 @@ class DrawAboutMe {
 			this.level++;
 		}
 		
-		if(this.level === 3){
+		if(this.level === 2){
 			let bounceTarget = this.calculateNextTarget();
 			this.mSpark.updateTarget( bounceTarget.x, bounceTarget.y );
 			this.mSpark.type = "bounce";
 			this.level++;
 		}
 		
-		if(this.level >= 6){
+		if(this.level >= 3){
 			type = "bounce";
 			if(this.countBounceSparks() >= About_me.length){
-				// Destroy sparks after 5 seconds
-				lifetime = 5;
+				// Destroy sparks after 2 seconds
+				lifetime = 2;
 			}
 		}
 		
-		if(this.level >= 10){
+		if(this.level >= 5){
 			//Minus 2, 2 skipped levels
 			let calcClicks = ( ( this.level - 2) * About_me.length ) + this.clickedAmount;
 			this.mSpark.updateText( calcClicks );
@@ -1339,7 +1339,7 @@ class DrawAboutMe {
 	runEngine(){
 		if(!this.running){
 			this.running = true;
-			this.frame();
+			requestAnimationFrame(this.frame);
 		}
 	}
 	
@@ -1349,8 +1349,9 @@ class DrawAboutMe {
 		this.updateSparks();
 		
 		//144Hz-ish refresh
-		if(this.running) setTimeout(this.frame, 7);
+		if(this.running) requestAnimationFrame(this.frame);
 	}
+
 	
 	updateSparks(){
 		this.mSpark.next();
