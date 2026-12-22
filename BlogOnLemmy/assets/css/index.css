@@ -368,6 +368,7 @@ footer>*{
 
 #returnTop{
 	display: none;
+	margin-left: auto;
 }
 
 #returnTop,
@@ -377,11 +378,10 @@ footer>*{
 	width: 4em;
 	background-color: #041B78;
 	border-radius: 50%;
-	position: fixed;
 	bottom: 5dvh;
 	right: 2em;
-
 	color: white;
+	pointer-events: all;
 }
 
 #nextPost{
@@ -515,4 +515,17 @@ code{
 	margin-bottom: 0.3em;
 	pointer-events: none;
 	z-index:98;
+}
+
+#navBottom{
+	max-width: 1190px;
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	justify-content: space-between;
+	margin: auto;
+	padding: 2em;
+	pointer-events: none;
 }
