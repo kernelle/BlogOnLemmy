@@ -42,7 +42,8 @@ body{
 	color: #ffa700;
 }
 
-.darkmode #returnTop{
+.darkmode #returnTop,
+.darkmode #nextPost{
 	border-color: white;
 	border-style: solid;
 	border-width: 2px;
@@ -366,6 +367,11 @@ footer>*{
 }
 
 #returnTop{
+	display: none;
+}
+
+#returnTop,
+#nextPost{
 	cursor:pointer;
 	height: 4em;
 	width: 4em;
@@ -374,11 +380,18 @@ footer>*{
 	position: fixed;
 	bottom: 5dvh;
 	right: 2em;
-	display: none;
+
 	color: white;
 }
 
-#returnTop>svg{
+#nextPost{
+	right: 0;
+	left: 2em;
+	display: flex;
+}
+
+#returnTop>svg,
+#nextPost svg{
 	margin: auto;
 }
 

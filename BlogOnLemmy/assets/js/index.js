@@ -307,12 +307,18 @@ class PageBuilder {
 		});
 		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
 		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
+
+		let nPost = document.getElementById("nextPost");
+		nPost.addEventListener(c, PageBuilder.scrollNextArticle);
+		nPost.children[0].addEventListener(c, PageBuilder.scrollNextArticle);
+		nPost.children[0].addEventListener("touchstart", PageBuilder.scrollNextArticle);
 	}
 
 	static onScroll(e){
 		PageBuilder.showTopButton();
 		PageBuilder.calcPageProgess();
 	}
+
 
 	static calcPageProgess(){
 		let aboutmeArticle = document.body.getElementsByTagName("article");
@@ -322,9 +328,21 @@ class PageBuilder {
 		let percentageProgress = scrollPos / totalHeight * 100;
 
 		document.getElementById("progress").style.display = percentageProgress < 101 ? "flex" : "none";
+		document.getElementById("nextPost").style.display = percentageProgress < 101 ? "flex" : "none";
 
 		percentageProgress = percentageProgress > 100 ? 100 :  percentageProgress;
 		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress ) + "%";
+	}
+
+	static scrollNextArticle(){
+		let allArt = document.getElementsByTagName('article')
+		for(let i = 0; i < allArt.length;i++){
+			if(allArt[i].getBoundingClientRect().top >  window.innerHeight / 2){
+				let offsetNav = document.getElementById("filters").offsetHeight
+				PageBuilder.smoothScrollToCoord( allArt[i].getBoundingClientRect().top + window.scrollY - ( offsetNav / 1.5 ) );
+				return;
+			}
+		}
 	}
 
 	static handleHrefClick( e ){
