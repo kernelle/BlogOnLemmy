@@ -1020,11 +1020,27 @@ class PostBuilder {
 			videoEl[0].dispatchEvent(new Event(c))
 		}
 
-		PageBuilder.calcPageProgess();
+		//Rescale readmoreFade to fit the size of the HTML article when an img is done loading
+		Promise.all(Array.from(document.images).filter(img => !img.complete && img.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ).map(img => {
+			PostBuilder.resizeReadmoreFadeAfterImages();
+		}));
 
+		PostBuilder.resizeReadmoreFadeAfterImages();
+
+		PageBuilder.calcPageProgess();
 		
 		this.removeOverrideEvents();
 		this.addOverrideEvents();
+	}
+
+	static resizeReadmoreFadeAfterImages(){
+		let readmoreFadeHeight = document.getElementsByClassName("readmoreFade");
+		for(let i = 0; i < readmoreFadeHeight.length; i++){
+			// get height of article (parent)
+			let parentHeight = readmoreFadeHeight[i].parentElement.parentElement.getBoundingClientRect().height;
+			readmoreFadeHeight[i].style.height = parentHeight / 3 + "px";
+			readmoreFadeHeight[i].style.marginTop = ( ( -1*parentHeight / 3 ) - 15) + "px";
+		}
 	}
 
 	collapseReadmore(e){
