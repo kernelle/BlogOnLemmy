@@ -1296,9 +1296,9 @@ class DrawAboutMe {
 	stateMachine(){
 		let type = "shoot";
 		let lifetime = -1;
+		this.mSpark.enableCycle();
 		
 		if(this.level === 1){
-			this.mSpark.enableCycle();
 			this.level++;
 		}
 		
@@ -1312,8 +1312,7 @@ class DrawAboutMe {
 		if(this.level >= 3){
 			type = "bounce";
 			if(this.countBounceSparks() >= About_me.length){
-				// Destroy sparks after 2 seconds
-				lifetime = 2;
+				lifetime = 1.5;
 			}
 		}
 		
@@ -1348,7 +1347,6 @@ class DrawAboutMe {
 		this.drawSparks();
 		this.updateSparks();
 		
-		//144Hz-ish refresh
 		if(this.running) requestAnimationFrame(this.frame);
 	}
 
