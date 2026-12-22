@@ -327,8 +327,14 @@ class PageBuilder {
 		let scrollPos = window.innerHeight + window.scrollY + loadmoreOffset;
 		let percentageProgress = scrollPos / totalHeight * 100;
 
-		document.getElementById("progress").style.display = percentageProgress < 101 ? "flex" : "none";
-		document.getElementById("nextPost").style.display = percentageProgress < 101 ? "flex" : "none";
+		document.getElementById("progress").style.display = "flex";
+
+		document.getElementById("progress").style.opacity = percentageProgress < 101 ? 1 : 0;
+		document.getElementById("progress").style.pointerEvents = percentageProgress < 101 ? "all" : "none";
+		document.getElementById("progress").children[0].children[0].style.pointerEvents = percentageProgress < 101 ? "all" : "none";
+
+		document.getElementById("nextPost").style.opacity = percentageProgress < 101 ? 1 : 0;
+		document.getElementById("nextPost").style.pointerEvents = percentageProgress < 101 ? "all" : "none";
 
 		percentageProgress = percentageProgress > 100 ? 100 :  percentageProgress;
 		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress ) + "%";
@@ -338,7 +344,8 @@ class PageBuilder {
 		let allArt = document.getElementsByTagName('article')
 		for(let i = 0; i < allArt.length;i++){
 			if(allArt[i].getBoundingClientRect().top >  window.innerHeight / 2){
-				let offsetNav = document.getElementById("filters").offsetHeight
+				let offsetNav = document.getElementById("filters").offsetHeight;
+				// Replace with scroll to element?
 				PageBuilder.smoothScrollToCoord( allArt[i].getBoundingClientRect().top + window.scrollY - ( offsetNav / 1.5 ) );
 				return;
 			}
@@ -532,36 +539,41 @@ class PageBuilder {
 		  }
 		} 
 	}
+
+	static asyncScroll( element ){
+		// Asynchronous smooth scroll to top
+		// - synchronous scrolls can be interrupted by DOM changes
+		const mutObserve = new MutationObserver(() => {
+			mutObserve.disconnect();
+			PageBuilder.smoothScrollTo( element );
+		});
+		mutObserve.observe(document.body, { childList: true, subtree: true  });
+		PageBuilder.smoothScrollTo( element );
+	}
 	
 	static scrollToTop( removeAnchor ) {
 		let doc = document.documentElement;
 		if( doc ){
 			let header = document.getElementsByTagName('header')[0];
 			if(header.getBoundingClientRect().top <= doc.scrollTop){
-				// Asynchronous smooth scroll to top
-				// - synchronous scrolls can be interrupted by DOM changes
-				const mutObserve = new MutationObserver(() => {
-					mutObserve.disconnect();
-					if(header.getBoundingClientRect().top <= doc.scrollTop){
-						PageBuilder.smoothScrollTo( doc );
-					}
-				});
-				mutObserve.observe(document.body, { childList: true, subtree: true  });
-				PageBuilder.smoothScrollTo( doc );
+				PageBuilder.asyncScroll(doc);
 			}
 		}
 		if(removeAnchor) PageBuilder.checkAtR();
 	} 
+
 	
 	static smoothScrollTo( toElement ){
-		const top = toElement.getBoundingClientRect();
-		//htmlPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		PageBuilder.smoothScrollToCoord( top );
+		toElement.scrollIntoView({
+			behavior: 'smooth',
+			block: 'start'
+		});
 	}
 
 	static smoothScrollNextPercentage(){
 		let endOfPage = document.getElementById("loadmore").getBoundingClientRect().top + window.scrollY;
-		PageBuilder.smoothScrollToCoord( endOfPage / 10 + window.scrollY );
+		// Scroll to the next 5% of the page
+		PageBuilder.smoothScrollToCoord( endOfPage / 20 + window.scrollY );
 	}
 
 	static smoothScrollToCoord( Y ){
@@ -580,7 +592,8 @@ class PageBuilder {
 		let offsetNav = navbar.children[0].offsetTop + navbar.children[0].offsetHeight;
 		let enable = document.body.scrollTop > offsetNav || document.documentElement.scrollTop > offsetNav;
 		
-		btnScrollTop.style.display = enable ? "flex" : "none";
+		btnScrollTop.style.opacity = enable ? 1 : 0;
+		btnScrollTop.style.pointerEvents = enable ? "all" : "none";
 		
 		PageBuilder.floatNav( enable, navbar, offsetNav );
 	}

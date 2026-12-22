@@ -177,16 +177,16 @@ nav ul>li{
 	background-color: rgb(245, 245, 245, 0.7);
 }
 
+#progress ul>li{
+	margin: auto;
+}
+
 .darkmode ul>li{
 	background-color: rgb(24, 24, 24, 0.7) !important;
 }
 
 #progress {
 	display: none;
-	position: fixed;
-	bottom: 3.5dvh;
-	left: 0;
-	right: 0;
 	pointer-events: none;
 }
 
@@ -303,7 +303,6 @@ blockquote + br{
 	cursor: pointer;
 	min-width: 5em;
 	text-align: center;
-	margin-bottom: 0.5em;
 	overflow-wrap: break-word;
 }
 
@@ -367,8 +366,8 @@ footer>*{
 }
 
 #returnTop{
-	display: none;
-	margin-left: auto;
+	display: flex;
+	opacity: 0;
 }
 
 #returnTop,
@@ -402,6 +401,7 @@ footer>*{
 
 #loadmore{
 	display: none;
+	margin-bottom: 1.4em;
 }
 
 #aboutme{
@@ -526,6 +526,6 @@ code{
 	display: flex;
 	justify-content: space-between;
 	margin: auto;
-	padding: 2em;
+	padding: 3.5dvh;
 	pointer-events: none;
 }
