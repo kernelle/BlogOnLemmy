@@ -294,19 +294,22 @@ class PageBuilder {
 
 
 		// Click events
-		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
-		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
-		let rTop = document.getElementById("returnTop").addEventListener(c, this.clickScrollToTop);
-		document.querySelectorAll("#cookierebel li").forEach(( options ) => {
-			options.addEventListener( c, this.clickCookieRebel );
-		});
 		document.querySelectorAll("#filters>ul>li").forEach(( filterBtn ) => {
 			filterBtn.addEventListener( c, PageBuilder.clickFilter );
 		});
 		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
-		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
+		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", e => { e.preventDefault();e.stopPropagation(); }) );
+		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
 
-		let nPost = document.getElementById("nextPost").addEventListener(c, PageBuilder.scrollNextArticle);
+		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
+
+		document.getElementById("nextPost").addEventListener(c, PageBuilder.scrollNextArticle);
+		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
+		document.getElementById("returnTop").addEventListener(c, this.clickScrollToTop);
+
+		document.querySelectorAll("#cookierebel li").forEach(( options ) => {
+			options.addEventListener( c, this.clickCookieRebel );
+		});
 	}
 
 	static onScroll(e){
@@ -350,8 +353,6 @@ class PageBuilder {
 	}
 
 	static handleHrefClick( e ){
-		//e.preventDefault();
-		//console.log(e, this)
 		if(typeof e.target.hash !== u){
 			if(e.target.hash[0] === "#"){
 				e.preventDefault();
@@ -984,7 +985,7 @@ class PostBuilder {
 			//let verseReference = "https://lemmyverse.link/" + Settings.mirror[Settings.mSelect] + "/post/"+  post.id;
 			let verseReference = "https://" + Settings.mirror[Settings.mSelect] + "/post/"+  post.id;
 
-			let votetext = post.up >= 20 ? post.up + ' <a target="about:blank" href="' + verseReference + '">' + sS + 'role="img" aria-describedby="likeText"><title id="likeText">Interact with this post on the Fediverse</title><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></a>' : "";
+			let votetext = post.up >= 20 ? post.up + ' <a target="_blank" href="' + verseReference + '">' + sS + 'role="img" aria-describedby="likeText"><title id="likeText">Interact with this post on the Fediverse</title><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></a>' : "";
 			
 			let articleTemplate = `<article>
 				<div>
