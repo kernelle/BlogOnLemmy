@@ -1197,6 +1197,10 @@ class DrawAboutMe {
 		this.sparks = [ ];
 		this.selectedSpark = 0;
 		this.darkmode = darkmode;
+
+		// 16.66 = 60Hz
+		this.frameTime = 16.66;
+		this.lastFrame = new Date();
 		
 		this.clickedAmount = 0;
 		this.level = 0;
@@ -1217,13 +1221,19 @@ class DrawAboutMe {
 	setDpi(){
 		this.dpi = window.devicePixelRatio;
 	}
+
+	calcStepsWithFrameTime(){
+		// Calculated to be the same everywhere as 200 steps on 60Hz
+		return 3332 / this.frameTime;
+
+	}
 	
 	firstSpark(){
 		this.mSpark = new FireElementCanvas(
 							"Click me!",
 							this.getCenter(), 
 							this.getCenter(),
-							250,
+							this.calcStepsWithFrameTime()*1.5,
 							this.canvas,
 							"still");
 	}
@@ -1238,7 +1248,7 @@ class DrawAboutMe {
 				title,
 				source,
 				this.calculateNextTarget(),
-				200,
+				this.calcStepsWithFrameTime(),
 				this.canvas,
 				type,
 				lifetime);
@@ -1396,10 +1406,14 @@ class DrawAboutMe {
 	}
 	
 	frame(){
+		// By calculating frametime here and not passing it along to existing sparks,
+		// the sparks can speed up or slow down if the refreshrate of the display changes while running
+		// is that a bug or a feature?
+		this.frameTime = new Date() - this.lastFrame;
 		this.destroySparks();
 		this.drawSparks();
 		this.updateSparks();
-		
+		this.lastFrame = new Date();
 		if(this.running) requestAnimationFrame(this.frame);
 	}
 
@@ -1523,7 +1537,8 @@ class FireElementCanvas {
 		this.coord.x += this.stepSize.x;
 		this.coord.y += this.stepSize.y;
 		this.lastcheckago++;
-		if(this.lifetime !== -1 && this.lifetime * 144 < this.lastcheckago){
+		// Keep sparks alive as a factor of the steps
+		if(this.lifetime !== -1 && this.lifetime * this.steps < this.lastcheckago){
 			this.destroy = true;
 		}
 	}
@@ -1535,10 +1550,9 @@ class FireElementCanvas {
 		}
 	}
 	
-	//offsetWidth
 	compare(){
-		//Optimization, only check every second-ish
-		if(this.lastcheckago === 144){
+		//Optimization, only check every tenth of the steptime
+		if(this.lastcheckago === this.steps/10){
 			let cvWidth = this.canvas.width;
 			let cvHeight = this.canvas.height;
 		
@@ -1580,7 +1594,6 @@ class FireElementCanvas {
 		if( isNaN(this.textHeight) ){
 			this.textHeight = 5 + ( textView.actualBoundingBoxAscent + textView.actualBoundingBoxDescent ) /2;
 		}
-		
 		
 		this.textWidth = this.ctx.measureText(this.text).width ;
 		this.coord.x = x - ( this.textWidth  / 2);
