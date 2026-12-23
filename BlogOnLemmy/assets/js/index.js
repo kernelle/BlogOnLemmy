@@ -297,8 +297,8 @@ class PageBuilder {
 		document.querySelectorAll("#filters>ul>li").forEach(( filterBtn ) => {
 			filterBtn.addEventListener( c, PageBuilder.clickFilter );
 		});
-		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
 		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", e => { e.preventDefault();e.stopPropagation(); }) );
+		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
 		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
 
 		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
@@ -1028,6 +1028,7 @@ class PostBuilder {
 			pm.removeEventListener( c, PageBuilder.handleHrefClick );
 			pm.addEventListener( c, PageBuilder.handleHrefClick );
 		});
+		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", e => { e.preventDefault();e.stopPropagation(); }) );
 
 		document.querySelectorAll(`.videoExpand`).forEach(( vE ) => {
 			vE.addEventListener( c, this.expandOption );
