@@ -314,28 +314,33 @@ class PageBuilder {
 
 	static onScroll(e){
 		PageBuilder.showTopButton();
-		PageBuilder.calcPageProgess();
+		PageBuilder.setPageProgress();
 	}
 
-
-	static calcPageProgess(){
+	static calcPageProgress(){
 		let aboutmeArticle = document.body.getElementsByTagName("article");
 		let totalHeight = document.body.offsetHeight -  ( aboutmeArticle[aboutmeArticle.length-1].offsetHeight) ;
 		let loadmoreOffset = document.getElementById("loadmore").offsetHeight * 2.5;
 		let scrollPos = window.innerHeight + window.scrollY + loadmoreOffset;
 		let percentageProgress = scrollPos / totalHeight * 100;
+		return percentageProgress;
+	}
+
+	static setPageProgress(){
+		let percentageProgress = PageBuilder.calcPageProgress();
 
 		document.getElementById("progress").style.display = "flex";
+		document.getElementById("progress").style.opacity = percentageProgress < 100.1 ? 1 : 0;
+		document.getElementById("nextPost").style.opacity = percentageProgress < 100.1 ? 1 : 0;
+		// Enable is immediate, disable waits 300ms = no link is clicked underneath by accident
+		setTimeout(function(){
+			let ppCheck = PageBuilder.calcPageProgress();
+			document.getElementById("progress").style.pointerEvents = ppCheck < 100.1 ? "all" : "none";
+			document.getElementById("progress").children[0].children[0].style.pointerEvents = ppCheck < 101 ? "all" : "none";
+			document.getElementById("nextPost").style.pointerEvents = ppCheck < 100.1 ? "all" : "none";
+		}, percentageProgress < 100.1 ? 0 : 300);
 
-		document.getElementById("progress").style.opacity = percentageProgress < 101 ? 1 : 0;
-		document.getElementById("progress").style.pointerEvents = percentageProgress < 101 ? "all" : "none";
-		document.getElementById("progress").children[0].children[0].style.pointerEvents = percentageProgress < 101 ? "all" : "none";
-
-		document.getElementById("nextPost").style.opacity = percentageProgress < 101 ? 1 : 0;
-		document.getElementById("nextPost").style.pointerEvents = percentageProgress < 101 ? "all" : "none";
-
-		percentageProgress = percentageProgress > 100 ? 100 :  percentageProgress;
-		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress ) + "%";
+		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress > 100 ? 100 : percentageProgress ) + "%";
 	}
 
 	static scrollNextArticle(e){
@@ -569,7 +574,9 @@ class PageBuilder {
 		});
 	}
 
-	static smoothScrollNextPercentage(){
+	static smoothScrollNextPercentage(e){
+		e.preventDefault();
+		e.stopPropagation();
 		let endOfPage = document.getElementById("loadmore").getBoundingClientRect().top + window.scrollY;
 		// Scroll to the next 5% of the page
 		PageBuilder.smoothScrollToCoord( endOfPage / 20 + window.scrollY );
@@ -1039,7 +1046,7 @@ class PostBuilder {
 
 		PostBuilder.resizeReadmoreFadeAfterImages();
 
-		PageBuilder.calcPageProgess();
+		PageBuilder.setPageProgress();
 		
 		this.removeOverrideEvents();
 		this.addOverrideEvents();
@@ -1059,7 +1066,7 @@ class PostBuilder {
 		e.target.parentElement.getElementsByClassName("collapse")[0].style.display = "block";
 		e.target.style.display = "none";
 		e.target.parentElement.getElementsByClassName("readmoreFade")[0].style.display = "none";
-		PageBuilder.calcPageProgess();
+		PageBuilder.setPageProgress();
 	}
 	
 	overridePermalink(e){
@@ -1250,7 +1257,7 @@ class DrawAboutMe {
 	}
 	
 	bindEvents(){
-		this.canvas.addEventListener(c, this.clickCanvas );
+		this.canvas.addEventListener("click", this.clickCanvas );
 		
 		window.addEventListener('resize', () => {
 			this.init();
