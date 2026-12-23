@@ -531,4 +531,6 @@ code{
 	margin: auto;
 	padding: 3.5dvh;
 	pointer-events: none;
+	-webkit-user-select: none; /* Safari */
+	user-select: none;
 }

@@ -243,7 +243,7 @@ class Global {
 ***********************************************************/
 
 //This is so ugly, but it cuts bytes I tell you, BYTES!
-const c = "click";
+const c = "pointerdown";
 const u = "undefined";
 const sS = '<svg tabindex="0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ';
 const s = "selected";
@@ -265,6 +265,7 @@ class PageBuilder {
 		this.darkmode = darkmode;
 		this.lastCopied = 0;
 		
+		// The fun starts here
 		document.addEventListener("DOMContentLoaded", this.pageload);
 	}
 	
@@ -295,10 +296,7 @@ class PageBuilder {
 		// Click events
 		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
 		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
-		let rTop = document.getElementById("returnTop");
-		rTop.addEventListener(c, this.clickScrollToTop);
-		rTop.children[0].addEventListener(c, this.clickScrollToTop);
-		rTop.children[0].addEventListener("touchstart", this.clickScrollToTop);
+		let rTop = document.getElementById("returnTop").addEventListener(c, this.clickScrollToTop);
 		document.querySelectorAll("#cookierebel li").forEach(( options ) => {
 			options.addEventListener( c, this.clickCookieRebel );
 		});
@@ -308,10 +306,7 @@ class PageBuilder {
 		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
 		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
 
-		let nPost = document.getElementById("nextPost");
-		nPost.addEventListener(c, PageBuilder.scrollNextArticle);
-		nPost.children[0].addEventListener(c, PageBuilder.scrollNextArticle);
-		nPost.children[0].addEventListener("touchstart", PageBuilder.scrollNextArticle);
+		let nPost = document.getElementById("nextPost").addEventListener(c, PageBuilder.scrollNextArticle);
 	}
 
 	static onScroll(e){
@@ -340,7 +335,9 @@ class PageBuilder {
 		document.querySelector("#progress>ul>li").innerText =  Math.floor( percentageProgress ) + "%";
 	}
 
-	static scrollNextArticle(){
+	static scrollNextArticle(e){
+		e.preventDefault();
+		e.stopPropagation();
 		let allArt = document.getElementsByTagName('article')
 		for(let i = 0; i < allArt.length;i++){
 			if(allArt[i].getBoundingClientRect().top >  window.innerHeight / 2){
@@ -551,6 +548,7 @@ class PageBuilder {
 		PageBuilder.smoothScrollTo( element );
 	}
 	
+	// with Boolean if I want to remove #about
 	static scrollToTop( removeAnchor ) {
 		let doc = document.documentElement;
 		if( doc ){
