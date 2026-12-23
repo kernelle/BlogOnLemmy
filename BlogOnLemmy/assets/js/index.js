@@ -1095,7 +1095,7 @@ class PostBuilder {
 			el.addEventListener( c, this.collapseReadmore );
 		});
 		document.querySelectorAll(".onepagelink").forEach(( pm ) => {
-			pm.addEventListener( c, this.overridePermalink );
+			pm.addEventListener( "click", this.overridePermalink );
 		});
 	}
 
