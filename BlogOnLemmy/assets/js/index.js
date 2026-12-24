@@ -249,6 +249,12 @@ const sS = '<svg tabindex="0" width="24" height="24" viewBox="0 0 24 24" fill="n
 const s = "selected";
 const us = "un"+s;
 
+const pD = (e) => {
+	e.preventDefault();
+	e.stopPropagation();
+	e.stopImmediatePropagation();
+}
+
 /**********************************************************
 					Page Builder Class
 ***********************************************************/
@@ -297,8 +303,9 @@ class PageBuilder {
 		document.querySelectorAll("#filters>ul>li").forEach(( filterBtn ) => {
 			filterBtn.addEventListener( c, PageBuilder.clickFilter );
 		});
-		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", e => { e.preventDefault();e.stopPropagation(); }) );
-		document.querySelectorAll('a').forEach(( aAnchors ) => aAnchors.addEventListener(c, PageBuilder.handleHrefClick) );
+		document.querySelectorAll('a.cText').forEach(( a ) => a.addEventListener("click", pD) );
+		document.querySelectorAll('a').forEach(( a ) => a.addEventListener("click", PageBuilder.handleHrefClick) );
+		document.querySelectorAll('a.cText').forEach(( a ) => a.addEventListener(c, PageBuilder.handleHrefClick) );
 		document.getElementById("darkmodeToggle").addEventListener(c, this.clickDarkmodetoggle);
 
 		document.getElementById("loadmore").addEventListener(c, this.clickLoadmore);
@@ -344,8 +351,7 @@ class PageBuilder {
 	}
 
 	static scrollNextArticle(e){
-		e.preventDefault();
-		e.stopPropagation();
+		pD( e );
 		let allArt = document.getElementsByTagName('article')
 		for(let i = 0; i < allArt.length;i++){
 			if(allArt[i].getBoundingClientRect().top >  window.innerHeight / 2){
@@ -360,7 +366,7 @@ class PageBuilder {
 	static handleHrefClick( e ){
 		if(typeof e.target.hash !== u){
 			if(e.target.hash[0] === "#"){
-				e.preventDefault();
+				pD( e );
 				document.querySelector(this.getAttribute("href")).scrollIntoView({
 					behavior: "smooth"
 				});
@@ -368,7 +374,7 @@ class PageBuilder {
 			}
 		}
 		if( this.classList.contains('cText') ){
-			e.preventDefault();
+			pD( e );
 
 			let cEl = document.getElementById('ttText');
 			cEl.innerText = this.getAttribute("cTitle") + ' Link Copied!';
@@ -445,7 +451,7 @@ class PageBuilder {
 	}
 	
 	clickScrollToTop( e ){
-		e.preventDefault();
+		pD( e );
 		PageBuilder.scrollToTop( true );
 	}
 	
@@ -568,31 +574,85 @@ class PageBuilder {
 
 	
 	static smoothScrollTo( toElement ){
-		toElement.scrollIntoView({
-			behavior: 'smooth',
-			block: 'start'
+
+		PageBuilder.safeScroll( async function(){
+			await toElement.scrollIntoView({
+				behavior: 'smooth',
+				block: 'start'
+			});
 		});
 	}
 
 	static smoothScrollNextPercentage(e){
-		e.preventDefault();
-		e.stopPropagation();
-		let endOfPage = document.getElementById("loadmore").getBoundingClientRect().top + window.scrollY;
-		// Scroll to the next 5% of the page
-		PageBuilder.smoothScrollToCoord( endOfPage / 20 + window.scrollY );
+		pD( e );
+		// Scroll to the 50% size of viewport
+		PageBuilder.smoothScrollToCoord( window.scrollY  + ( window.innerHeight / 2 ) );
 	}
 
-	static smoothScrollToCoord( Y ){
-		window.scrollTo({
-			top:  Y,
-			behavior: 'smooth',
+	// Prevent accidental touches while scrolling with nav buttons
+	static async safeScroll( scrollFunction ){
+		// Prevent all events except for clicking navBottom recursively
+		const recParentCheck = (target, layer) => {
+			// 3 layers deep to cover all possible clicked event depths
+			if(target.parentNode !== document){
+				if(layer < 3 && typeof target.parentNode.getAttribute('id') !== undefined){
+					return target.parentNode.getAttribute('id') === "navBottom" ? true : recParentCheck(target.parentNode, layer + 1);
+				}
+			}
+			return false;
+		}
+
+		// Prevent default anywhere except navBottom
+		const prvtEx = (e) => {
+			if(!recParentCheck(e.target, 0)){
+				pD(e);
+			}
+		}
+
+		const rmStrayEvents = () => {
+			document.removeEventListener('pointerdown', prvtEx, { capture: true });
+			document.removeEventListener('pointerup', prvtEx, { capture: true });
+			document.removeEventListener('click', prvtEx, { capture: true });
+		}
+
+		// Catch any stray clicks while page is moving
+		document.addEventListener('pointerdown', prvtEx, { capture: true });
+		document.addEventListener('pointerup', prvtEx, { capture: true });
+		document.addEventListener('click', prvtEx, { capture: true });
+
+		let Ypos = window.scrollY;
+
+		await scrollFunction();
+
+		//If the window did not move at all, do not block UI for longer than 50ms
+		setTimeout(()=>{
+			if(Ypos === window.scrollY){
+				rmStrayEvents();
+			}
+		}, 50);
+
+		// Catch any stray clicks while page stops scrolling
+		document.addEventListener('scrollend', function(e){
+			pD( e );
+			setTimeout(rmStrayEvents, 80);
+		}, { capture: true });
+
+		// Safety Cleanup
+		setTimeout(rmStrayEvents, 1000);
+	}
+
+	static async smoothScrollToCoord( Y ){
+		PageBuilder.safeScroll( async function(){
+			await window.scrollTo({
+				top:  Y,
+				behavior: 'smooth',
+			})
 		});
 	}
 	
 	static showTopButton() {
 		let btnScrollTop = document.getElementById("returnTop");
 		let bodyScroll = document.body.scrollTop;
-		//let docScroll = document.documentElement.scrollTop;
 		
 		let navbar = document.getElementById("filters");
 		let offsetNav = navbar.children[0].offsetTop + navbar.children[0].offsetHeight;
@@ -1028,7 +1088,7 @@ class PostBuilder {
 			pm.removeEventListener( c, PageBuilder.handleHrefClick );
 			pm.addEventListener( c, PageBuilder.handleHrefClick );
 		});
-		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", e => { e.preventDefault();e.stopPropagation(); }) );
+		document.querySelectorAll('a.cText').forEach(( aAnchors ) => aAnchors.addEventListener("click", pD) );
 
 		document.querySelectorAll(`.videoExpand`).forEach(( vE ) => {
 			vE.addEventListener( c, this.expandOption );
@@ -1071,7 +1131,7 @@ class PostBuilder {
 	}
 	
 	overridePermalink(e){
-		e.preventDefault();
+		pD( e );
 		
 		history.pushState({}, "", e.target.href);
 
