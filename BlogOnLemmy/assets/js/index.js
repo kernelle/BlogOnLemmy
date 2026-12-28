@@ -8,7 +8,8 @@ let Settings = {
 	// I use a CDN for the actual API requests
 	//    if you don't use this then make it the same as lemmy_instance
 	mirror: [ "0d.gs" , "lemmy.ml"],
-	mSelect: 0
+	mSelect: 0,
+	scrollLock: false
 }
 
 // Lemmy's API only supports community_id on user profiles for now
@@ -314,6 +315,11 @@ class PageBuilder {
 		document.getElementById("progress").addEventListener(c, PageBuilder.smoothScrollNextPercentage);
 		document.getElementById("returnTop").addEventListener(c, this.clickScrollToTop);
 
+		document.getElementById("nextPost").addEventListener("touchstart", PageBuilder.scrollNextArticle);
+		document.getElementById("progress").addEventListener("touchstart", PageBuilder.smoothScrollNextPercentage);
+		document.getElementById("returnTop").addEventListener("touchstart", this.clickScrollToTop);
+
+
 		document.querySelectorAll("#cookierebel li").forEach(( options ) => {
 			options.addEventListener( c, this.clickCookieRebel );
 		});
@@ -451,7 +457,13 @@ class PageBuilder {
 	}
 	
 	clickScrollToTop( e ){
-		pD( e );
+		if (Settings.scrollLock) return;
+		Settings.scrollLock = true;
+
+		setTimeout(() => {
+			Settings.scrollLock = false;
+		}, 50);
+
 		PageBuilder.scrollToTop( true );
 	}
 	
@@ -476,7 +488,7 @@ class PageBuilder {
 		document.getElementById("filters").children[1].innerHTML = filterHTML;
 	}
 	
-	static clickFilter(e){		
+	static clickFilter(e){
 		PageBuilder.showLoader( true );
 		let filter = e.srcElement.innerText.toLowerCase();
 		// Add anchor to url without reloading
@@ -572,9 +584,7 @@ class PageBuilder {
 		if(removeAnchor) PageBuilder.checkAtR();
 	} 
 
-	
 	static smoothScrollTo( toElement ){
-
 		PageBuilder.safeScroll( async function(){
 			await toElement.scrollIntoView({
 				behavior: 'smooth',
@@ -584,6 +594,13 @@ class PageBuilder {
 	}
 
 	static smoothScrollNextPercentage(e){
+		if (Settings.scrollLock) return;
+		Settings.scrollLock = true;
+
+		setTimeout(() => {
+			Settings.scrollLock = false;
+		}, 50);
+
 		pD( e );
 		// Scroll to the 50% size of viewport
 		PageBuilder.smoothScrollToCoord( window.scrollY  + ( window.innerHeight / 2 ) );
@@ -610,13 +627,13 @@ class PageBuilder {
 		}
 
 		const rmStrayEvents = () => {
-			document.removeEventListener('pointerdown', prvtEx, { capture: true });
+			document.removeEventListener(c, prvtEx, { capture: true });
 			document.removeEventListener('pointerup', prvtEx, { capture: true });
 			document.removeEventListener('click', prvtEx, { capture: true });
 		}
 
 		// Catch any stray clicks while page is moving
-		document.addEventListener('pointerdown', prvtEx, { capture: true });
+		document.addEventListener(c, prvtEx, { capture: true });
 		document.addEventListener('pointerup', prvtEx, { capture: true });
 		document.addEventListener('click', prvtEx, { capture: true });
 
